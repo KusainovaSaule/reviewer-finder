@@ -21,14 +21,15 @@ const initialState: ContributorsState = {
 
 export const fetchContributors = createAsyncThunk(
   'contributors/fetchContributors',
-  async (repo: string, { rejectWithValue }) => {
+  async (repo: string, { rejectWithValue, signal }) => {
     if (!repo || !repo.includes('/')) {
       return rejectWithValue('Неверный формат репозитория. Используйте owner/repo');
     }
 
     try {
       const response = await fetch(
-        `https://api.github.com/repos/${repo}/contributors?per_page=100`
+        `https://api.github.com/repos/${repo}/contributors?per_page=100`,
+        { signal }
       );
 
       if (!response.ok) {
@@ -49,6 +50,9 @@ export const fetchContributors = createAsyncThunk(
 
       return data as Contributor[];
     } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return rejectWithValue('Запрос отменён');
+      }
       return rejectWithValue('Ошибка сети. Проверьте подключение к интернету.');
     }
   }

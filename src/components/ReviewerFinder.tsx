@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '../store';
 import { fetchContributors, clearContributors } from '../store/contributorsSlice';
@@ -8,21 +8,27 @@ const ReviewerFinder: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { login, repo, blacklist } = useSelector((state: RootState) => state.settings);
   const { items: contributors, status, error: apiError } = useSelector((state: RootState) => state.contributors);
-  
+
   const [isSearching, setIsSearching] = useState(false);
   const [currentCandidate, setCurrentCandidate] = useState<string>('');
   const [selectedReviewer, setSelectedReviewer] = useState<string>('');
-  const [lastRepo, setLastRepo] = useState('');
+  const lastRepoRef = useRef(repo);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
-    const currentRepo = repo;
-    if (currentRepo !== lastRepo) {
+    return () => {
+      timeoutsRef.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (repo !== lastRepoRef.current) {
       dispatch(clearContributors());
       setSelectedReviewer('');
       setCurrentCandidate('');
-      setLastRepo(currentRepo);
+      lastRepoRef.current = repo;
     }
-  }, [repo, lastRepo, dispatch]);
+  }, [repo, dispatch]);
 
   const getAvailableContributors = useCallback(() => {
     if (status !== 'succeeded') return [];
@@ -33,6 +39,41 @@ const ReviewerFinder: React.FC = () => {
       return true;
     });
   }, [contributors, login, blacklist, status]);
+
+  const runAnimation = useCallback((available: typeof contributors) => {
+    let index = 0;
+    const duration = 2000;
+    const startTime = Date.now();
+    
+    const animate = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      let speed: number;
+      if (progress < 0.7) {
+        speed = 50;
+      } else if (progress < 0.9) {
+        speed = 150;
+      } else {
+        speed = 300;
+      }
+      
+      setCurrentCandidate(available[index % available.length].login);
+      index++;
+      
+      if (progress < 1) {
+        const timeout = setTimeout(animate, speed);
+        timeoutsRef.current.push(timeout);
+      } else {
+        const randomIndex = Math.floor(Math.random() * available.length);
+        setSelectedReviewer(available[randomIndex].login);
+        setCurrentCandidate('');
+        setIsSearching(false);
+      }
+    };
+    
+    animate();
+  }, []);
 
   const findReviewer = useCallback(async () => {
     setSelectedReviewer('');
@@ -56,82 +97,20 @@ const ReviewerFinder: React.FC = () => {
     }
     
     setIsSearching(true);
-    
-    let index = 0;
-    const duration = 2000;
-    const startTime = Date.now();
-    
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      let speed: number;
-      if (progress < 0.7) {
-        speed = 50;
-      } else if (progress < 0.9) {
-        speed = 150;
-      } else {
-        speed = 300;
-      }
-      
-      setCurrentCandidate(available[index % available.length].login);
-      index++;
-      
-      if (progress < 1) {
-        setTimeout(animate, speed);
-      } else {
-        const randomIndex = Math.floor(Math.random() * available.length);
-        setSelectedReviewer(available[randomIndex].login);
-        setCurrentCandidate('');
-        setIsSearching(false);
-      }
-    };
-    
-    animate();
-  }, [repo, contributors, status, dispatch, getAvailableContributors]);
+    runAnimation(available);
+  }, [repo, contributors, status, dispatch, getAvailableContributors, runAnimation]);
 
   useEffect(() => {
     if (status === 'succeeded' && contributors.length > 0 && !isSearching && !selectedReviewer && !currentCandidate) {
       const available = getAvailableContributors();
       if (available.length > 0) {
         setIsSearching(true);
-        
-        let index = 0;
-        const duration = 2000;
-        const startTime = Date.now();
-        
-        const animate = () => {
-          const elapsed = Date.now() - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          
-          let speed: number;
-          if (progress < 0.7) {
-            speed = 50;
-          } else if (progress < 0.9) {
-            speed = 150;
-          } else {
-            speed = 300;
-          }
-          
-          setCurrentCandidate(available[index % available.length].login);
-          index++;
-          
-          if (progress < 1) {
-            setTimeout(animate, speed);
-          } else {
-            const randomIndex = Math.floor(Math.random() * available.length);
-            setSelectedReviewer(available[randomIndex].login);
-            setCurrentCandidate('');
-            setIsSearching(false);
-          }
-        };
-        
-        animate();
+        runAnimation(available);
       } else if (available.length === 0) {
         alert('Нет доступных кандидатов после фильтрации');
       }
     }
-  }, [status, contributors, getAvailableContributors, isSearching, selectedReviewer, currentCandidate]);
+  }, [status, contributors, getAvailableContributors, isSearching, selectedReviewer, currentCandidate, runAnimation]);
 
   const isLoading = status === 'loading';
   const currentLogin = login || 'не указан';

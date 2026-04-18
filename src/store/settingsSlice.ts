@@ -26,7 +26,6 @@ const settingsSlice = createSlice({
   reducers: {
     setLogin: (state, action: PayloadAction<string>) => {
       state.login = action.payload;
-      localStorage.setItem('reviewerSettings', JSON.stringify(state));
     },
     setRepo: (state, action: PayloadAction<string>) => {
       const repo = action.payload;
@@ -35,11 +34,9 @@ const settingsSlice = createSlice({
         return;
       }
       state.repo = repo;
-      localStorage.setItem('reviewerSettings', JSON.stringify(state));
     },
     setBlacklist: (state, action: PayloadAction<string[]>) => {
       state.blacklist = action.payload;
-      localStorage.setItem('reviewerSettings', JSON.stringify(state));
     },
     loadFromStorage: (state) => {
       const saved = loadSettingsFromStorage();
