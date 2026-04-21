@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../store';
-import { setLogin, setRepo, setBlacklist, loadFromStorage } from '../store/settingsSlice';
+import { setLogin, setRepo, setBlacklist } from '../store/settingsSlice';
 import '../styles/Settings.css';
 
 const Settings: React.FC = () => {
@@ -11,10 +11,6 @@ const Settings: React.FC = () => {
   const [localLogin, setLocalLogin] = useState(login);
   const [localRepo, setLocalRepo] = useState(repo);
   const [localBlacklist, setLocalBlacklist] = useState(blacklist.join(', '));
-
-  useEffect(() => {
-    dispatch(loadFromStorage());
-  }, [dispatch]);
 
   useEffect(() => {
     setLocalLogin(login);

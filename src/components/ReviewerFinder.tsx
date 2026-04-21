@@ -14,10 +14,14 @@ const ReviewerFinder: React.FC = () => {
   const [selectedReviewer, setSelectedReviewer] = useState<string>('');
   const lastRepoRef = useRef(repo);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const promiseRef = useRef<any>(null);
 
   useEffect(() => {
     return () => {
       timeoutsRef.current.forEach(clearTimeout);
+      if (promiseRef.current && promiseRef.current.abort) {
+        promiseRef.current.abort();
+      }
     };
   }, []);
 
@@ -85,7 +89,9 @@ const ReviewerFinder: React.FC = () => {
     }
     
     if (contributors.length === 0 && status !== 'loading' && status !== 'succeeded') {
-      await dispatch(fetchContributors(repo));
+      promiseRef.current = dispatch(fetchContributors(repo));
+      await promiseRef.current;
+      promiseRef.current = null;
       return;
     }
     

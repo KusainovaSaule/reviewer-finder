@@ -1,17 +1,32 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 import settingsReducer, { setLogin, setRepo, setBlacklist } from './settingsSlice';
 import contributorsReducer from './contributorsSlice';
 
-const settingsMiddleware = (store: any) => (next: any) => (action: any) => {
-  const result = next(action);
-  
-  if ([setLogin.type, setRepo.type, setBlacklist.type].includes(action.type)) {
-    const state = store.getState();
+const settingsMiddleware = createListenerMiddleware();
+
+settingsMiddleware.startListening({
+  actionCreator: setLogin,
+  effect: async (_, listenerApi) => {
+    const state = listenerApi.getState() as RootState;
     localStorage.setItem('reviewerSettings', JSON.stringify(state.settings));
-  }
-  
-  return result;
-};
+  },
+});
+
+settingsMiddleware.startListening({
+  actionCreator: setRepo,
+  effect: async (_, listenerApi) => {
+    const state = listenerApi.getState() as RootState;
+    localStorage.setItem('reviewerSettings', JSON.stringify(state.settings));
+  },
+});
+
+settingsMiddleware.startListening({
+  actionCreator: setBlacklist,
+  effect: async (_, listenerApi) => {
+    const state = listenerApi.getState() as RootState;
+    localStorage.setItem('reviewerSettings', JSON.stringify(state.settings));
+  },
+});
 
 export const store = configureStore({
   reducer: {
@@ -19,7 +34,7 @@ export const store = configureStore({
     contributors: contributorsReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(settingsMiddleware),
+    getDefaultMiddleware().concat(settingsMiddleware.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

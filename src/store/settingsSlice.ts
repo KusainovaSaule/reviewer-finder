@@ -6,19 +6,11 @@ interface SettingsState {
   blacklist: string[];
 }
 
-const loadSettingsFromStorage = (): SettingsState => {
-  const saved = localStorage.getItem('reviewerSettings');
-  if (saved) {
-    try {
-      return JSON.parse(saved);
-    } catch {
-      return { login: '', repo: '', blacklist: [] };
-    }
-  }
-  return { login: '', repo: '', blacklist: [] };
+const initialState: SettingsState = {
+  login: '',
+  repo: '',
+  blacklist: [],
 };
-
-const initialState: SettingsState = loadSettingsFromStorage();
 
 const settingsSlice = createSlice({
   name: 'settings',
@@ -38,14 +30,8 @@ const settingsSlice = createSlice({
     setBlacklist: (state, action: PayloadAction<string[]>) => {
       state.blacklist = action.payload;
     },
-    loadFromStorage: (state) => {
-      const saved = loadSettingsFromStorage();
-      state.login = saved.login;
-      state.repo = saved.repo;
-      state.blacklist = saved.blacklist;
-    },
   },
 });
 
-export const { setLogin, setRepo, setBlacklist, loadFromStorage } = settingsSlice.actions;
+export const { setLogin, setRepo, setBlacklist } = settingsSlice.actions;
 export default settingsSlice.reducer;
