@@ -1,0 +1,82 @@
+.reviewer-finder {
+  text-align: left;
+}
+
+.error-message {
+  color: red;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.result-block {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #ddd;
+  text-align: left;
+  border-radius: 8px;
+}
+
+.current-user {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+}
+
+.animation-section {
+  margin: 10px 0;
+}
+
+.animation-label {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.candidate-name {
+  color: #0066cc;
+  margin: 5px 0;
+  font-size: 24px;
+}
+
+.result-section {
+  margin: 10px 0;
+}
+
+.result-label {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+.reviewer-name {
+  color: #28a745;
+  margin: 5px 0;
+  font-size: 24px;
+}
+
+.hint {
+  margin: 10px 0;
+  color: #666;
+  font-size: 16px;
+}
+
+@media (max-width: 767px) {
+  .result-block {
+    padding: 15px;
+    margin-top: 15px;
+  }
+  
+  .current-user,
+  .animation-label,
+  .result-label,
+  .hint {
+    font-size: 14px;
+  }
+  
+  .candidate-name,
+  .reviewer-name {
+    font-size: 20px;
+    word-break: break-word;
+  }
+  
+  .error-message {
+    font-size: 13px;
+  }
+}

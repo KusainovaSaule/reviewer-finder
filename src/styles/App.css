@@ -1,0 +1,95 @@
+.app {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-family: Arial, sans-serif;
+}
+
+button:hover:not(:disabled) {
+  background-color: #e0e0e0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (min-width: 1025px) {
+  .app {
+    max-width: 1000px;
+    padding: 30px;
+  }
+  
+  .app-header h1 {
+    font-size: 32px;
+  }
+  
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .app {
+    max-width: 90%;
+    padding: 25px;
+  }
+  
+  .app-header h1 {
+    font-size: 28px;
+  }
+  
+  button {
+    padding: 9px 18px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app {
+    max-width: 100%;
+    padding: 15px;
+  }
+  
+  .app-header h1 {
+    font-size: 22px;
+  }
+  
+  button {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.app-header h1 {
+  margin: 0;
+  word-break: break-word;
+}
+
+.app-content {
+  text-align: left;
+}
